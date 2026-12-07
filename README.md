@@ -24,7 +24,7 @@ This sample provides the following features as an extension of `UIViewController
 
 | iPhone Duo (folded) | iPhone Duo (unfolded, portrait) | iPhone Duo (unfolded, landscape) |
 | --- | --- | --- |
-| ![Folded](Screenshots/iPhoneDuo-Folded.png) | ![Unfolded portrait](Screenshots/iPhoneDuo-Unfolded-Portrait.png) | ![Unfolded landscape](Screenshots/iPhoneDuo-Unfolded-Landscape.png) |
+|  <img width="2034" height="1398" alt="iPhoneDuo-Folded" src="https://github.com/user-attachments/assets/2abc3c5d-ea17-486f-bd51-3e4e627d2fd7" />  | <img width="2007" height="2853" alt="iPhoneDuo-Unfolded-Portrait" src="https://github.com/user-attachments/assets/4e3cf0fb-9595-4812-b3df-de90f965f1bf" /> | <img width="2853" height="2007" alt="iPhoneDuo-Unfolded-Landscape" src="https://github.com/user-attachments/assets/9c64df89-af54-49e6-b07b-91648dcaeb88" /> |
 
 - **Folded**: The background view is trimmed on the left where it overlaps a reserved region.
 - **Unfolded, portrait**: `ViewController` specifies `disabledConditions: [.unfoldedPortrait]`, so the background view keeps the full width under the side status area.
