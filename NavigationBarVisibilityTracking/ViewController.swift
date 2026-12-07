@@ -29,7 +29,11 @@ class ViewController: UIViewController {
         configureNavigationBarMinimization()
         configureTableView()
         // tableView より前面、NavigationBar より背面に配置する
-        installNavigationBarBackgroundView(backgroundColor: .systemBlue) //.systemTeal
+        // iPhone Duo を開いて縦向きにした場合は予約領域があっても全幅のままにする
+        installNavigationBarBackgroundView(
+            backgroundColor: .systemBlue, //.systemTeal
+            reservedRegionOptions: .init(disabledConditions: [.unfoldedPortrait], allowedOverhang: 0)
+        )
     }
 
     // MARK: - Setup
@@ -87,6 +91,12 @@ class ViewController: UIViewController {
         super.viewWillTransition(to: size, with: coordinator)
         // 回転などでバーの配置が変わるため基準値を取り直す
         resetNavigationBarBackgroundView()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // push で背面に回る場合は予約領域のために除外した部分を復元する
+        restoreNavigationBarBackgroundViewForPush()
     }
 
 }

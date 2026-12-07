@@ -34,6 +34,12 @@ class DetailViewController: UIViewController {
         resetNavigationBarBackgroundView()
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // push で背面に回る場合は予約領域のために除外した部分を復元する
+        restoreNavigationBarBackgroundViewForPush()
+    }
+
     /*
     // MARK: - Navigation
 

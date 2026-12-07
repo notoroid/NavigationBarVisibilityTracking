@@ -17,6 +17,62 @@ final class NavigationBarBackgroundView: UIView {
     /// NavigationBar が完全に表示されているときのフレーム（ビューコントローラーの view 座標系）。
     /// 透明度を算出する際の基準値として使用する。
     fileprivate var expandedNavigationBarFrame: CGRect?
+
+    /// 左右端の制約。予約領域（UIView.ReservedRegion）に重なる分だけ constant を調整する。
+    fileprivate var leadingConstraint: NSLayoutConstraint?
+    fileprivate var trailingConstraint: NSLayoutConstraint?
+
+    /// 現在適用している左右の除外幅。未適用（初回レイアウト前）の場合は nil。
+    fileprivate var appliedHorizontalExclusion: HorizontalExclusion?
+
+    /// 予約領域（UIView.ReservedRegion）に合わせて左右端を調整する際のオプション。
+    /// 変更すると次のレイアウトで再評価される。
+    var reservedRegionOptions = NavigationBarBackgroundReservedRegionOptions() {
+        didSet { superview?.setNeedsLayout() }
+    }
+}
+
+/// 予約領域（UIView.ReservedRegion）に合わせて NavigationBar 背面ビューの左右端を調整する際のオプション。
+struct NavigationBarBackgroundReservedRegionOptions {
+
+    /// 予約領域があっても調整を行わない状況。
+    enum Condition: Hashable {
+        /// 端末を開いた状態（ヒンジの division 領域がある状態。非アクティブを含む）で縦向き。iPhone Duo を開いて縦にした場合など。
+        case unfoldedPortrait
+        /// 端末を開いた状態（ヒンジの division 領域がある状態）で横向き。
+        case unfoldedLandscape
+        /// 開閉状態にかかわらず縦向き。
+        case portrait
+        /// 開閉状態にかかわらず横向き。
+        case landscape
+
+        fileprivate func matches(isUnfolded: Bool, isPortrait: Bool) -> Bool {
+            switch self {
+            case .unfoldedPortrait: isUnfolded && isPortrait
+            case .unfoldedLandscape: isUnfolded && !isPortrait
+            case .portrait: isPortrait
+            case .landscape: !isPortrait
+            }
+        }
+    }
+
+    /// 予約領域に合わせた調整を行うかどうか。false の場合は常に全幅で表示する。
+    var isEnabled: Bool = true
+
+    /// 予約領域があっても調整を行わない状況。いずれかに該当すると全幅で表示する。
+    var disabledConditions: Set<Condition> = []
+
+    /// 予約領域側へのはみ出しを許容する幅（pt）。
+    /// 重なり幅からこの値を差し引いた分だけ除外する（重なりがこの値以下なら除外しない）。
+    var allowedOverhang: CGFloat = 0
+}
+
+/// 予約領域と重なるために除外する左右の幅。
+fileprivate struct HorizontalExclusion: Equatable {
+    var left: CGFloat
+    var right: CGFloat
+
+    static let zero = HorizontalExclusion(left: 0, right: 0)
 }
 
 extension UIViewController {
@@ -41,16 +97,26 @@ extension UIViewController {
     /// - `viewDidLayoutSubviews()`
     /// - `viewSafeAreaInsetsDidChange()`
     /// - `scrollViewDidScroll(_:)`
-    /// また `viewWillTransition(to:with:)` では `resetNavigationBarBackgroundView()` を呼び出すこと。
+    /// また `viewWillTransition(to:with:)` では `resetNavigationBarBackgroundView()` を、
+    /// `viewWillDisappear(_:)` では `restoreNavigationBarBackgroundViewForPush()` を呼び出すこと。
+    ///
+    /// 左右端は予約領域（UIView.ReservedRegion）に重なる部分を除外するよう、
+    /// `updateNavigationBarBackgroundView()` の中でアニメーション付きで調整される。
+    /// 調整の有効/無効や無効にする状況、はみ出しの許容幅は `reservedRegionOptions` で指定する。
     @discardableResult
-    func installNavigationBarBackgroundView(backgroundColor: UIColor) -> NavigationBarBackgroundView {
+    func installNavigationBarBackgroundView(
+        backgroundColor: UIColor,
+        reservedRegionOptions: NavigationBarBackgroundReservedRegionOptions = .init()
+    ) -> NavigationBarBackgroundView {
         if let existing = navigationBarBackgroundView {
             existing.backgroundColor = backgroundColor
+            existing.reservedRegionOptions = reservedRegionOptions
             return existing
         }
 
         let backgroundView = NavigationBarBackgroundView()
         backgroundView.backgroundColor = backgroundColor
+        backgroundView.reservedRegionOptions = reservedRegionOptions
         // 背面のコンテンツ操作を妨げないようにタッチを透過させる
         backgroundView.isUserInteractionEnabled = false
 
@@ -58,13 +124,34 @@ extension UIViewController {
         // 既存のサブビューより前面、NavigationBar より背面に配置する
         view.addSubview(backgroundView)
 
+        // 予約領域の除外は物理的な左辺・右辺で扱うため、RTL で反転しない left / right を使う
+        let leadingConstraint = backgroundView.leftAnchor.constraint(equalTo: view.leftAnchor)
+        let trailingConstraint = backgroundView.rightAnchor.constraint(equalTo: view.rightAnchor)
+        backgroundView.leadingConstraint = leadingConstraint
+        backgroundView.trailingConstraint = trailingConstraint
+
         NSLayoutConstraint.activate([
             backgroundView.topAnchor.constraint(equalTo: view.topAnchor),
-            backgroundView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            backgroundView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            leadingConstraint,
+            trailingConstraint,
             backgroundView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor)
         ])
         return backgroundView
+    }
+
+    /// 画面が push されて背面に回る際に、予約領域のために除外していた部分を復元する。
+    ///
+    /// `viewWillDisappear(_:)` から呼び出すこと。
+    /// 自身がまだナビゲーションスタックに残っている（= 別の画面が push された）場合のみ復元し、
+    /// pop などで取り除かれる場合は何もしない。
+    /// 復元後は pop で再び最前面に戻るまで予約領域を反映しない（`updateNavigationBarBackgroundView()` 参照）。
+    func restoreNavigationBarBackgroundViewForPush() {
+        guard let backgroundView = navigationBarBackgroundView,
+              let navigationController,
+              navigationController.viewControllers.contains(self),
+              navigationController.topViewController !== self else { return }
+
+        applyHorizontalExclusion(.zero, to: backgroundView, animated: true)
     }
 
     /// 回転などでバーの配置が変わる際に、透明度算出の基準値を破棄する。
@@ -89,6 +176,11 @@ extension UIViewController {
     func updateNavigationBarBackgroundView() {
         guard let backgroundView = navigationBarBackgroundView,
               let navigationController else { return }
+
+        // 最前面にいる間だけ予約領域を反映する（push で背面に回った間は復元した状態を保つ）
+        if navigationController.topViewController === self {
+            updateReservedRegionExclusion(of: backgroundView)
+        }
 
         // バーが非表示（hidesBarsOnSwipe などで隠された状態）なら完全に透明にする
         if navigationController.isNavigationBarHidden {
@@ -124,6 +216,95 @@ extension UIViewController {
     }
 
     // MARK: - Private
+
+    /// 予約領域（UIView.ReservedRegion）の状態を確認し、変化していれば左右の除外幅を更新する。
+    ///
+    /// 予約領域には変化を通知する API がないため、レイアウト系のコールバックのたびに
+    /// アクティブな occlusion 領域を問い合わせ、前回適用した値との差分で状態変化を検知する。
+    /// 背面ビューの帯（画面上端〜NavigationBar 下端）と重なる領域のうち、
+    /// 左半分にあるものは左辺から、右半分にあるものは右辺からその端までを除外する。
+    /// オプションで無効化されている、または無効にする状況に該当する場合は全幅に戻す。
+    private func updateReservedRegionExclusion(of backgroundView: NavigationBarBackgroundView) {
+        let bounds = view.bounds
+        guard bounds.width > 0 else { return }
+
+        let options = backgroundView.reservedRegionOptions
+        var exclusion = HorizontalExclusion.zero
+        if isReservedRegionAdjustmentApplicable(options) {
+            // 背面ビューが覆う縦方向の範囲。横方向は除外前の全幅で判定する
+            let band = CGRect(x: bounds.minX, y: bounds.minY,
+                              width: bounds.width, height: max(backgroundView.frame.maxY - bounds.minY, 0))
+
+            for region in view.reservedRegions(kind: .occlusion) {
+                let overlap = region.frame.intersection(band)
+                guard !overlap.isNull, overlap.width > 0, overlap.height > 0 else { continue }
+
+                if overlap.midX < bounds.midX {
+                    exclusion.left = max(exclusion.left, overlap.maxX - bounds.minX)
+                } else {
+                    exclusion.right = max(exclusion.right, bounds.maxX - overlap.minX)
+                }
+            }
+
+            // 許容幅までは予約領域側へのはみ出しを認める
+            let allowedOverhang = max(options.allowedOverhang, 0)
+            exclusion.left = max(exclusion.left - allowedOverhang, 0)
+            exclusion.right = max(exclusion.right - allowedOverhang, 0)
+        }
+
+        guard exclusion != backgroundView.appliedHorizontalExclusion else { return }
+        // 初回は配置時の状態としてそのまま反映し、以降の変化のみアニメーションさせる
+        let animated = backgroundView.appliedHorizontalExclusion != nil && backgroundView.window != nil
+        applyHorizontalExclusion(exclusion, to: backgroundView, animated: animated)
+    }
+
+    /// 現在の状況で予約領域に合わせた調整を行うかどうかを判定する。
+    ///
+    /// - 開閉状態: division 領域（ヒンジ）があれば「開いた状態」とみなす。
+    ///   iPhone Duo を平らに開いた状態ではヒンジの division 領域は非アクティブとして報告されるため、
+    ///   非アクティブな領域も含めて判定する。
+    /// - 向き: シーンのインターフェイスの向きで判定し、取得できなければ view の縦横比で判定する。
+    private func isReservedRegionAdjustmentApplicable(_ options: NavigationBarBackgroundReservedRegionOptions) -> Bool {
+        guard options.isEnabled else { return false }
+        guard !options.disabledConditions.isEmpty else { return true }
+
+        let isUnfolded = !view.reservedRegions(kind: .division, options: .includeInactive).isEmpty
+        let isPortrait: Bool
+        if let orientation = view.window?.windowScene?.effectiveGeometry.interfaceOrientation,
+           orientation != .unknown {
+            isPortrait = orientation.isPortrait
+        } else {
+            isPortrait = view.bounds.height >= view.bounds.width
+        }
+
+        return !options.disabledConditions.contains {
+            $0.matches(isUnfolded: isUnfolded, isPortrait: isPortrait)
+        }
+    }
+
+    /// 左右の除外幅を制約に反映する。
+    ///
+    /// 画面遷移中であれば遷移アニメーションに同期させ、そうでなければ独自にアニメーションする。
+    private func applyHorizontalExclusion(_ exclusion: HorizontalExclusion,
+                                          to backgroundView: NavigationBarBackgroundView,
+                                          animated: Bool) {
+        guard exclusion != backgroundView.appliedHorizontalExclusion else { return }
+        backgroundView.appliedHorizontalExclusion = exclusion
+
+        // view の右端に対する制約なので、右側の除外幅は負の値になる
+        backgroundView.leadingConstraint?.constant = exclusion.left
+        backgroundView.trailingConstraint?.constant = -exclusion.right
+
+        guard animated else { return }
+        let layout = { [weak self] in self?.view.layoutIfNeeded() }
+        if let transitionCoordinator, transitionCoordinator.isAnimated {
+            transitionCoordinator.animate(alongsideTransition: { _ in layout() })
+        } else {
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.beginFromCurrentState, .curveEaseInOut]) {
+                layout()
+            }
+        }
+    }
 
     /// NavigationBar 内でタイトルやボタンを保持するコンテンツビューのフレームを view 座標系で返す。
     ///
