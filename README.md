@@ -16,6 +16,19 @@ This sample provides the following features as an extension of `UIViewController
 - Places a view (`NavigationBarBackgroundView`) behind the NavigationBar
 - Keeps the view's height in sync with the bar's position and height using Auto Layout
 - Calculates how much of the bar is visible (0 to 1) and applies it to the view's `alpha`
+- Trims the left or right edge of the view where it overlaps a reserved region (`UIView.ReservedRegion`), with animation
+- Restores the trimmed area when another screen is pushed
+- Lets you enable or disable the reserved region adjustment, skip it in specific situations (for example, iPhone Duo unfolded in portrait), and allow a certain amount of overhang
+
+## Screenshots
+
+| iPhone Duo (folded) | iPhone Duo (unfolded, portrait) | iPhone Duo (unfolded, landscape) |
+| --- | --- | --- |
+| ![Folded](Screenshots/iPhoneDuo-Folded.png) | ![Unfolded portrait](Screenshots/iPhoneDuo-Unfolded-Portrait.png) | ![Unfolded landscape](Screenshots/iPhoneDuo-Unfolded-Landscape.png) |
+
+- **Folded**: The background view is trimmed on the left where it overlaps a reserved region.
+- **Unfolded, portrait**: `ViewController` specifies `disabledConditions: [.unfoldedPortrait]`, so the background view keeps the full width under the side status area.
+- **Unfolded, landscape**: The background view is trimmed on the right so it doesn't overlap the side status area.
 
 ## Requirements
 
@@ -31,9 +44,10 @@ This sample provides the following features as an extension of `UIViewController
 | File | Description |
 | --- | --- |
 | `UIViewController+NavigationBarBackground.swift` | The core of this sample. An extension that installs the background view and updates its alpha |
-| `ViewController.swift` | A list screen using `UITableView`. Shows how to configure minimization and use the background view |
+| `ViewController.swift` | A list screen using `UITableView`. Shows how to configure minimization, reserved region options, and use the background view |
 | `DetailViewController.swift` | The destination screen. Shows how to use the background view on a storyboard-based screen |
 | `Main.storyboard` | Screen layout and the `detailSegue` definition |
+| `Screenshots/` | Screenshots on iPhone Duo (folded, unfolded portrait, unfolded landscape) |
 
 ## Usage
 
@@ -91,14 +105,60 @@ override func viewWillTransition(to size: CGSize, with coordinator: any UIViewCo
 }
 ```
 
+### 4. Restore the trimmed area on push
+
+Call `restoreNavigationBarBackgroundViewForPush()` from `viewWillDisappear(_:)`:
+
+```swift
+override func viewWillDisappear(_ animated: Bool) {
+    super.viewWillDisappear(animated)
+    restoreNavigationBarBackgroundViewForPush()
+}
+```
+
+The trimmed area is restored only when another screen is pushed on top (this screen stays in the navigation stack).
+It does nothing when the screen is popped.
+
+### 5. Configure the reserved region adjustment (optional)
+
+Pass `NavigationBarBackgroundReservedRegionOptions` when installing the background view:
+
+```swift
+// Keep the full width when iPhone Duo is unfolded and held in portrait
+installNavigationBarBackgroundView(
+    backgroundColor: .systemBlue,
+    reservedRegionOptions: .init(disabledConditions: [.unfoldedPortrait], allowedOverhang: 0)
+)
+```
+
+You can also change `navigationBarBackgroundView?.reservedRegionOptions` at runtime.
+The new options are evaluated in the next layout pass.
+
 ## API
 
 | API | Description |
 | --- | --- |
-| `installNavigationBarBackgroundView(backgroundColor:)` | Installs and returns the background view. If it is already installed, only updates its background color |
+| `installNavigationBarBackgroundView(backgroundColor:reservedRegionOptions:)` | Installs and returns the background view. If it is already installed, only updates its background color and options |
 | `updateNavigationBarBackgroundView()` | Updates the background view's `alpha` based on how much of the bar is visible |
 | `resetNavigationBarBackgroundView()` | Discards the reference value used to calculate the alpha (the bar's frame when fully visible) |
+| `restoreNavigationBarBackgroundViewForPush()` | Restores the area trimmed for reserved regions when another screen is pushed |
 | `navigationBarBackgroundView` | The installed background view, or `nil` if it has not been installed |
+| `NavigationBarBackgroundView.reservedRegionOptions` | The options for the reserved region adjustment. Changing it triggers a new layout pass |
+
+### `NavigationBarBackgroundReservedRegionOptions`
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `isEnabled` | `true` | When `false`, the background view always uses the full width |
+| `disabledConditions` | `[]` | Situations in which the adjustment is skipped and the full width is used |
+| `allowedOverhang` | `0` | How far (in points) the view may extend into a reserved region. Only the overlap beyond this value is trimmed |
+
+| Condition | Description |
+| --- | --- |
+| `.unfoldedPortrait` | The device is unfolded (a hinge division region exists) and in portrait orientation, such as iPhone Duo unfolded and held upright |
+| `.unfoldedLandscape` | The device is unfolded and in landscape orientation |
+| `.portrait` | Portrait orientation, regardless of the fold state |
+| `.landscape` | Landscape orientation, regardless of the fold state |
 
 The state (the bar's frame when fully visible) is stored in `NavigationBarBackgroundView` itself.
 You don't need to add any stored properties to your view controllers.
@@ -150,10 +210,32 @@ To handle this, the sample combines a progress calculation that is independent o
 The content view is found as a visible subview with the same size as the bar.
 It does not rely on private class names.
 
+### Reserved region adjustment
+
+`UIView.ReservedRegion` (iOS 27.1 or later) describes areas of a view that another entity occupies,
+such as the status area on the side of iPhone Duo, the Dynamic Island, or window controls.
+
+- There is no API that reports changes to reserved regions. Each time `updateNavigationBarBackgroundView()` runs,
+  the sample queries the active `.occlusion` regions and compares the result with the last applied value to detect changes.
+- Only regions that overlap the background view's band (from the top of the screen to the bottom of the NavigationBar) are considered.
+  A region in the left half trims the view from the left edge to the region's right edge. A region in the right half trims it from the region's left edge to the right edge.
+- `allowedOverhang` is subtracted from each trimmed width.
+- The left and right constraints use `leftAnchor` / `rightAnchor` (not leading/trailing), so they refer to the physical edges and don't flip in right-to-left layouts.
+- Changes are animated over 0.25 seconds. During a screen transition, they are animated alongside the transition. The first value is applied without animation.
+- The adjustment is applied only while the screen is the top view controller. After `restoreNavigationBarBackgroundViewForPush()` restores the full width, it stays that way until the screen becomes the top again (for example, after a pop).
+
+### Fold state and orientation detection
+
+- **Unfolded**: the device is treated as unfolded when a `.division` region (the hinge) exists.
+  When iPhone Duo is opened flat, the hinge region is reported as **inactive**, so inactive regions are included (`options: .includeInactive`).
+- **Orientation**: determined by `windowScene.effectiveGeometry.interfaceOrientation`. If it isn't available, the view's aspect ratio is used.
+
 ## Notes
 
 - Detecting the content view inside the NavigationBar depends on the view hierarchy structure. If the structure changes in a future version of iOS and the content view can't be found, the calculation falls back to using only the safe area and the bar's frame.
 - If you don't call the update from `scrollViewDidScroll(_:)`, tracking during interactive scrolling becomes less smooth.
+- Reserved region changes are detected only when layout callbacks run. If the system changes a reserved region without triggering a layout pass, the change is picked up at the next layout.
+- The unfolded detection assumes that no hinge `.division` region is reported while the device is folded. If that doesn't hold, consider observing `UIHinge.Status` with `UIHingeInteraction` instead.
 
 ## License
 
