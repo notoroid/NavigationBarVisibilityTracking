@@ -134,6 +134,42 @@ installNavigationBarBackgroundView(
 You can also change `navigationBarBackgroundView?.reservedRegionOptions` at runtime.
 The new options are evaluated in the next layout pass.
 
+### 6. Use the background color from `scrollEdgeAppearance` (optional)
+
+Call `applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode:)` after installing the background view
+to apply the `backgroundColor` of `scrollEdgeAppearance` to the background view:
+
+```swift
+override func viewDidLoad() {
+    super.viewDidLoad()
+
+    let appearance = UINavigationBarAppearance()
+    appearance.configureWithOpaqueBackground()
+    appearance.backgroundColor = .systemTeal
+    navigationItem.scrollEdgeAppearance = appearance
+
+    configureTableView()
+    installNavigationBarBackgroundView(backgroundColor: .systemBlue)
+
+    // Apply the color to the background view only and make the NavigationBar transparent
+    applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode: .backgroundViewOnly)
+
+    // Or apply the color to both the background view and the NavigationBar
+    // applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode: .backgroundViewAndNavigationBar)
+}
+```
+
+The appearance is looked up in the following order:
+
+1. `navigationItem.scrollEdgeAppearance` of the view controller
+2. `navigationController.navigationBar.scrollEdgeAppearance`
+
+The NavigationBar is updated by replacing the `standardAppearance`, `scrollEdgeAppearance`, `compactAppearance`,
+and `compactScrollEdgeAppearance` of this view controller's `navigationItem` with a copy of the source appearance,
+so other screens are not affected. Title attributes and other settings are kept; only the background changes.
+To use `navigationBar.scrollEdgeAppearance`, call the method while the view controller is in the navigation stack.
+You can call it again (for example, to switch modes); the originally inherited color is reused.
+
 ## API
 
 | API | Description |
@@ -142,6 +178,7 @@ The new options are evaluated in the next layout pass.
 | `updateNavigationBarBackgroundView()` | Updates the background view's `alpha` based on how much of the bar is visible |
 | `resetNavigationBarBackgroundView()` | Discards the reference value used to calculate the alpha (the bar's frame when fully visible) |
 | `restoreNavigationBarBackgroundViewForPush()` | Restores the area trimmed for reserved regions when another screen is pushed |
+| `applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode:)` | Applies the `backgroundColor` of `scrollEdgeAppearance` to the background view (and the NavigationBar, depending on the mode). Returns the applied color, or `nil` if the background view isn't installed or no color is found |
 | `navigationBarBackgroundView` | The installed background view, or `nil` if it has not been installed |
 | `NavigationBarBackgroundView.reservedRegionOptions` | The options for the reserved region adjustment. Changing it triggers a new layout pass |
 
@@ -162,6 +199,13 @@ The new options are evaluated in the next layout pass.
 
 The state (the bar's frame when fully visible) is stored in `NavigationBarBackgroundView` itself.
 You don't need to add any stored properties to your view controllers.
+
+### `NavigationBarBackgroundColorInheritanceMode`
+
+| Mode | Background view | NavigationBar |
+| --- | --- | --- |
+| `.backgroundViewAndNavigationBar` | Uses the `backgroundColor` of `scrollEdgeAppearance` | Uses the same color in every appearance state, so it doesn't change on scroll |
+| `.backgroundViewOnly` | Uses the `backgroundColor` of `scrollEdgeAppearance` | Becomes transparent, so the background view shows through the bar |
 
 ## How It Works
 

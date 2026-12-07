@@ -25,6 +25,10 @@ final class NavigationBarBackgroundView: UIView {
     /// 現在適用している左右の除外幅。未適用（初回レイアウト前）の場合は nil。
     fileprivate var appliedHorizontalExclusion: HorizontalExclusion?
 
+    /// scrollEdgeAppearance から引き継いだ背景色と、その際に navigationItem へ設定した外観。
+    /// 再適用時に、自身が設定した外観（透明化済みなど）から色を取り直してしまわないために保持する。
+    fileprivate var appearanceColorInheritance: (sourceColor: UIColor, appliedAppearance: UINavigationBarAppearance)?
+
     /// 予約領域（UIView.ReservedRegion）に合わせて左右端を調整する際のオプション。
     /// 変更すると次のレイアウトで再評価される。
     var reservedRegionOptions = NavigationBarBackgroundReservedRegionOptions() {
@@ -65,6 +69,16 @@ struct NavigationBarBackgroundReservedRegionOptions {
     /// 予約領域側へのはみ出しを許容する幅（pt）。
     /// 重なり幅からこの値を差し引いた分だけ除外する（重なりがこの値以下なら除外しない）。
     var allowedOverhang: CGFloat = 0
+}
+
+/// scrollEdgeAppearance の背景色を NavigationBar 背面ビューへ適用する際のモード。
+enum NavigationBarBackgroundColorInheritanceMode {
+    /// 背景色を背面ビューと NavigationBar の両方に適用する。
+    /// NavigationBar はスクロール位置にかかわらず（standardAppearance でも）同じ背景色で表示される。
+    case backgroundViewAndNavigationBar
+    /// 背景色を背面ビューにのみ引き継ぐ。
+    /// NavigationBar の背景は透明にし、背面ビューの色がバー越しに見えるようにする。
+    case backgroundViewOnly
 }
 
 /// 予約領域と重なるために除外する左右の幅。
@@ -137,6 +151,62 @@ extension UIViewController {
             backgroundView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor)
         ])
         return backgroundView
+    }
+
+    /// scrollEdgeAppearance の背景色を NavigationBar 背面ビューに適用する。
+    ///
+    /// 参照する外観は次の優先順で決定する。
+    /// 1. 本ビューコントローラーの `navigationItem.scrollEdgeAppearance`
+    /// 2. `navigationController.navigationBar.scrollEdgeAppearance`
+    ///
+    /// NavigationBar への反映は本ビューコントローラーの navigationItem の外観を差し替えて行うため、
+    /// 他の画面の NavigationBar の見た目には影響しない。
+    /// `installNavigationBarBackgroundView(backgroundColor:reservedRegionOptions:)` の後に呼び出すこと。
+    /// `navigationBar.scrollEdgeAppearance` を参照する場合は、ナビゲーションスタックに追加済みである必要がある。
+    ///
+    /// - Parameter mode: 背景色の適用先。
+    /// - Returns: 適用した背景色。背面ビューが未配置、または外観・背景色が見つからない場合は nil（何も変更しない）。
+    @discardableResult
+    func applyNavigationBarBackgroundColorFromScrollEdgeAppearance(
+        mode: NavigationBarBackgroundColorInheritanceMode
+    ) -> UIColor? {
+        guard let backgroundView = navigationBarBackgroundView else { return nil }
+
+        let sourceColor: UIColor
+        let sourceAppearance: UINavigationBarAppearance
+        if let inheritance = backgroundView.appearanceColorInheritance,
+           navigationItem.scrollEdgeAppearance === inheritance.appliedAppearance {
+            // 前回このメソッドで設定した外観のままであれば、引き継いだ元の色を使う
+            sourceColor = inheritance.sourceColor
+            sourceAppearance = inheritance.appliedAppearance
+        } else if let appearance = navigationItem.scrollEdgeAppearance
+                    ?? navigationController?.navigationBar.scrollEdgeAppearance,
+                  let color = appearance.backgroundColor {
+            sourceColor = color
+            sourceAppearance = appearance
+        } else {
+            return nil
+        }
+
+        backgroundView.backgroundColor = sourceColor
+
+        // タイトルなどの設定は引き継ぎ、背景のみをモードに応じて差し替える
+        let appliedAppearance = sourceAppearance.copy()
+        switch mode {
+        case .backgroundViewAndNavigationBar:
+            appliedAppearance.backgroundColor = sourceColor
+        case .backgroundViewOnly:
+            appliedAppearance.configureWithTransparentBackground()
+        }
+
+        // スクロール位置やバーの高さによって外観が切り替わらないよう、すべての状態に同じ外観を設定する
+        navigationItem.scrollEdgeAppearance = appliedAppearance
+        navigationItem.standardAppearance = appliedAppearance
+        navigationItem.compactAppearance = appliedAppearance
+        navigationItem.compactScrollEdgeAppearance = appliedAppearance
+
+        backgroundView.appearanceColorInheritance = (sourceColor, appliedAppearance)
+        return sourceColor
     }
 
     /// 画面が push されて背面に回る際に、予約領域のために除外していた部分を復元する。
