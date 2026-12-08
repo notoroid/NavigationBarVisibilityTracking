@@ -292,7 +292,8 @@ extension UIViewController {
     /// 予約領域には変化を通知する API がないため、レイアウト系のコールバックのたびに
     /// アクティブな occlusion 領域を問い合わせ、前回適用した値との差分で状態変化を検知する。
     /// 背面ビューの帯（画面上端〜NavigationBar 下端）と重なる領域のうち、
-    /// 左半分にあるものは左辺から、右半分にあるものは右辺からその端までを除外する。
+    /// 左端に接するものは左辺から、右端に接するものは右辺からその端までを除外する。
+    /// 全幅にまたがるものや、どちらの端にも接しないものは除外の対象としない。
     /// オプションで無効化されている、または無効にする状況に該当する場合は全幅に戻す。
     private func updateReservedRegionExclusion(of backgroundView: NavigationBarBackgroundView) {
         let bounds = view.bounds
@@ -309,7 +310,13 @@ extension UIViewController {
                 let overlap = region.frame.intersection(band)
                 guard !overlap.isNull, overlap.width > 0, overlap.height > 0 else { continue }
 
-                if overlap.midX < bounds.midX {
+                // 全幅にまたがる帯（iPhone 18 Pro などで報告されるステータスバー領域）や
+                // 左右どちらの端にも接しない領域は、片側を削っても回避できないため対象外とする
+                let touchesLeft = overlap.minX <= bounds.minX
+                let touchesRight = overlap.maxX >= bounds.maxX
+                guard touchesLeft != touchesRight else { continue }
+
+                if touchesLeft {
                     exclusion.left = max(exclusion.left, overlap.maxX - bounds.minX)
                 } else {
                     exclusion.right = max(exclusion.right, bounds.maxX - overlap.minX)
