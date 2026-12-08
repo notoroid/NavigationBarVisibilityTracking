@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="vEB-I8-wrS">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Tgi-tB-Ad6">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
@@ -8,10 +8,82 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
+        <!--Tab Bar Controller-->
+        <scene sceneID="esJ-9J-ee5">
+            <objects>
+                <tabBarController id="Tgi-tB-Ad6" sceneMemberID="viewController">
+                    <tabBar key="tabBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="COP-hg-err">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="49"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    </tabBar>
+                    <connections>
+                        <segue destination="vEB-I8-wrS" kind="relationship" relationship="viewControllers" id="XWz-aB-w0H"/>
+                        <segue destination="zBi-Ob-zqd" kind="relationship" relationship="viewControllers" id="DJY-92-YfO"/>
+                    </connections>
+                </tabBarController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Naf-tl-bPe" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-2740" y="-585"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="2rM-RE-AWf">
+            <objects>
+                <navigationController id="zBi-Ob-zqd" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" systemItem="recents" id="dWb-et-FBa"/>
+                    <navigationItem key="navigationItem" id="v8Z-QQ-7wy"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="WGB-xD-KPR">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="d45-qu-bIU" kind="relationship" relationship="rootViewController" id="adb-xR-RIe"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="SWh-Kj-FtY" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-923" y="156"/>
+        </scene>
+        <!--Sample-->
+        <scene sceneID="9Lt-bZ-o15">
+            <objects>
+                <viewController id="d45-qu-bIU" customClass="SecondViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="n8v-6K-hJZ">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="qWo-z7-sNl"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" title="Sample" id="ab0-MA-3Zl"/>
+                    <connections>
+                        <segue destination="CGY-on-hRY" kind="show" identifier="secondDetailSegue" id="xrU-r0-18V"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="TUI-cz-rZk" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="178" y="156"/>
+        </scene>
+        <!--SecondDetail-->
+        <scene sceneID="raj-fD-6Q6">
+            <objects>
+                <viewController id="CGY-on-hRY" customClass="SecondDetailViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Gv3-BV-5ms">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="Bhx-oe-gCs"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" title="SecondDetail" id="Pr6-mK-5zH"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="FMk-Ep-9Xm" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1190" y="156"/>
+        </scene>
         <!--Navigation Controller-->
         <scene sceneID="ryg-Ml-ePu">
             <objects>
                 <navigationController id="vEB-I8-wrS" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" systemItem="favorites" id="8IM-BT-RsT"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="zYe-Ey-NWw">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -22,7 +94,7 @@
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="ST0-Mx-uNL" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1164" y="108"/>
+            <point key="canvasLocation" x="-866" y="-714"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="tne-QT-ifu">
@@ -43,7 +115,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-88" y="109"/>
+            <point key="canvasLocation" x="178" y="-606"/>
         </scene>
         <!--Detail-->
         <scene sceneID="0ra-fe-d7F">
@@ -73,7 +145,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="wm8-tz-cch" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="861.83206106870227" y="150.70422535211267"/>
+            <point key="canvasLocation" x="976" y="-606"/>
         </scene>
     </scenes>
     <resources>
