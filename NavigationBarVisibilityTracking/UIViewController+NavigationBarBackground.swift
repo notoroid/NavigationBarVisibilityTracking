@@ -25,6 +25,9 @@ final class NavigationBarBackgroundView: UIView {
     /// 現在適用している左右の除外幅。未適用（初回レイアウト前）の場合は nil。
     fileprivate var appliedHorizontalExclusion: HorizontalExclusion?
 
+    /// 最後に titleAdjustmentHandler へ通知した「タイトルの調整が必要か」の状態。
+    fileprivate var isTitleAdjustmentNeeded = false
+
     /// scrollEdgeAppearance から引き継いだ背景色と、その際に navigationItem へ設定した外観。
     /// 再適用時に、自身が設定した外観（透明化済みなど）から色を取り直してしまわないために保持する。
     fileprivate var appearanceColorInheritance: (sourceColor: UIColor, appliedAppearance: UINavigationBarAppearance)?
@@ -60,15 +63,47 @@ struct NavigationBarBackgroundReservedRegionOptions {
         }
     }
 
+    /// 予約領域側へのはみ出しを許容する幅の指定方法。
+    enum Overhang {
+        /// ポイント数で指定する。
+        case points(CGFloat)
+        /// NavigationBar のタイトルフォントの大きさ（pointSize）を 1 文字分として、文字数で指定する。
+        /// レイアウトのたびにフォントから算出するため、Dynamic Type の変更に追従する。
+        case titleCharacters(CGFloat)
+
+        /// はみ出しを許容しない。
+        static let zero = Overhang.points(0)
+
+        /// 許容する幅（pt）を返す。負の値は 0 として扱う。
+        fileprivate func width(titleFont: @autoclosure () -> UIFont) -> CGFloat {
+            switch self {
+            case .points(let points): max(points, 0)
+            case .titleCharacters(let count): max(titleFont().pointSize * count, 0)
+            }
+        }
+    }
+
     /// 予約領域に合わせた調整を行うかどうか。false の場合は常に全幅で表示する。
     var isEnabled: Bool = true
 
     /// 予約領域があっても調整を行わない状況。いずれかに該当すると全幅で表示する。
     var disabledConditions: Set<Condition> = []
 
-    /// 予約領域側へのはみ出しを許容する幅（pt）。
+    /// 左側の予約領域側へのはみ出しを許容する幅。
     /// 重なり幅からこの値を差し引いた分だけ除外する（重なりがこの値以下なら除外しない）。
-    var allowedOverhang: CGFloat = 0
+    var allowedLeftOverhang: Overhang = .zero
+
+    /// 右側の予約領域側へのはみ出しを許容する幅。
+    /// 重なり幅からこの値を差し引いた分だけ除外する（重なりがこの値以下なら除外しない）。
+    var allowedRightOverhang: Overhang = .zero
+
+    /// タイトルの調整が必要かどうかが切り替わったときに、メインアクター上で呼ばれるクロージャー。
+    ///
+    /// 端末を閉じた状態で、背面ビューの帯の左端に接する予約領域があるときに「調整が必要（true）」となる。
+    /// 左側の予約領域にタイトルが近づきすぎる場合に、利用側でタイトルの揃え方などを切り替えるために使用する。
+    /// 調整が不要（false）に戻ったときも呼ばれるため、元に戻す処理もここで行う。
+    /// ビューコントローラーが最前面にいる間だけ判定し、`isEnabled` や `disabledConditions` とは独立して判定する。
+    var titleAdjustmentHandler: (@MainActor (_ isAdjustmentNeeded: Bool) -> Void)?
 }
 
 /// scrollEdgeAppearance の背景色を NavigationBar 背面ビューへ適用する際のモード。
@@ -300,33 +335,21 @@ extension UIViewController {
         guard bounds.width > 0 else { return }
 
         let options = backgroundView.reservedRegionOptions
+        let overlap = reservedRegionOverlap(of: backgroundView, in: bounds)
+
+        // 閉じた状態で左端に接する予約領域があればタイトルの調整が必要と通知する（背面ビューの調整可否とは独立）
+        let isTitleAdjustmentNeeded = !isDeviceUnfolded && overlap.left > 0
+        if isTitleAdjustmentNeeded != backgroundView.isTitleAdjustmentNeeded {
+            backgroundView.isTitleAdjustmentNeeded = isTitleAdjustmentNeeded
+            options.titleAdjustmentHandler?(isTitleAdjustmentNeeded)
+        }
+
         var exclusion = HorizontalExclusion.zero
         if isReservedRegionAdjustmentApplicable(options) {
-            // 背面ビューが覆う縦方向の範囲。横方向は除外前の全幅で判定する
-            let band = CGRect(x: bounds.minX, y: bounds.minY,
-                              width: bounds.width, height: max(backgroundView.frame.maxY - bounds.minY, 0))
-
-            for region in view.reservedRegions(kind: .occlusion) {
-                let overlap = region.frame.intersection(band)
-                guard !overlap.isNull, overlap.width > 0, overlap.height > 0 else { continue }
-
-                // 全幅にまたがる帯（iPhone 18 Pro などで報告されるステータスバー領域）や
-                // 左右どちらの端にも接しない領域は、片側を削っても回避できないため対象外とする
-                let touchesLeft = overlap.minX <= bounds.minX
-                let touchesRight = overlap.maxX >= bounds.maxX
-                guard touchesLeft != touchesRight else { continue }
-
-                if touchesLeft {
-                    exclusion.left = max(exclusion.left, overlap.maxX - bounds.minX)
-                } else {
-                    exclusion.right = max(exclusion.right, bounds.maxX - overlap.minX)
-                }
-            }
-
             // 許容幅までは予約領域側へのはみ出しを認める
-            let allowedOverhang = max(options.allowedOverhang, 0)
-            exclusion.left = max(exclusion.left - allowedOverhang, 0)
-            exclusion.right = max(exclusion.right - allowedOverhang, 0)
+            // 文字数で指定された場合のみタイトルフォントを参照する
+            exclusion.left = max(overlap.left - options.allowedLeftOverhang.width(titleFont: navigationBarTitleFont()), 0)
+            exclusion.right = max(overlap.right - options.allowedRightOverhang.width(titleFont: navigationBarTitleFont()), 0)
         }
 
         guard exclusion != backgroundView.appliedHorizontalExclusion else { return }
@@ -335,17 +358,66 @@ extension UIViewController {
         applyHorizontalExclusion(exclusion, to: backgroundView, animated: animated)
     }
 
+    /// 背面ビューの帯（画面上端〜NavigationBar 下端）と重なる予約領域の左右の幅を返す。
+    ///
+    /// 左端に接するものは左辺から、右端に接するものは右辺からその端までの幅とする。
+    /// 全幅にまたがるものや、どちらの端にも接しないものは対象としない。
+    private func reservedRegionOverlap(of backgroundView: NavigationBarBackgroundView,
+                                       in bounds: CGRect) -> HorizontalExclusion {
+        // 背面ビューが覆う縦方向の範囲。横方向は除外前の全幅で判定する
+        let band = CGRect(x: bounds.minX, y: bounds.minY,
+                          width: bounds.width, height: max(backgroundView.frame.maxY - bounds.minY, 0))
+
+        var result = HorizontalExclusion.zero
+        for region in view.reservedRegions(kind: .occlusion) {
+            let overlap = region.frame.intersection(band)
+            guard !overlap.isNull, overlap.width > 0, overlap.height > 0 else { continue }
+
+            // 全幅にまたがる帯（iPhone 18 Pro などで報告されるステータスバー領域）や
+            // 左右どちらの端にも接しない領域は、片側を削っても回避できないため対象外とする
+            let touchesLeft = overlap.minX <= bounds.minX
+            let touchesRight = overlap.maxX >= bounds.maxX
+            guard touchesLeft != touchesRight else { continue }
+
+            if touchesLeft {
+                result.left = max(result.left, overlap.maxX - bounds.minX)
+            } else {
+                result.right = max(result.right, bounds.maxX - overlap.minX)
+            }
+        }
+        return result
+    }
+
+    /// NavigationBar のタイトルに使われるフォントを返す。
+    ///
+    /// navigationItem → navigationBar の standardAppearance の順に titleTextAttributes のフォントを参照し、
+    /// 指定がなければシステム既定のタイトルフォント（headline）とみなす。
+    private func navigationBarTitleFont() -> UIFont {
+        let appearance = navigationItem.standardAppearance ?? navigationController?.navigationBar.standardAppearance
+        if let font = appearance?.titleTextAttributes[.font] as? UIFont {
+            return font
+        }
+        return UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traitCollection)
+    }
+
+    /// 端末を開いた状態かどうか。
+    ///
+    /// division 領域（ヒンジ）があれば「開いた状態」とみなす。
+    /// iPhone Duo を平らに開いた状態ではヒンジの division 領域は非アクティブとして報告されるため、
+    /// 非アクティブな領域も含めて判定する。
+    private var isDeviceUnfolded: Bool {
+        !view.reservedRegions(kind: .division, options: .includeInactive).isEmpty
+    }
+
     /// 現在の状況で予約領域に合わせた調整を行うかどうかを判定する。
     ///
-    /// - 開閉状態: division 領域（ヒンジ）があれば「開いた状態」とみなす。
-    ///   iPhone Duo を平らに開いた状態ではヒンジの division 領域は非アクティブとして報告されるため、
-    ///   非アクティブな領域も含めて判定する。
+    /// - 開閉状態: `isDeviceUnfolded` で判定する。
     /// - 向き: シーンのインターフェイスの向きで判定し、取得できなければ view の縦横比で判定する。
     private func isReservedRegionAdjustmentApplicable(_ options: NavigationBarBackgroundReservedRegionOptions) -> Bool {
         guard options.isEnabled else { return false }
         guard !options.disabledConditions.isEmpty else { return true }
 
-        let isUnfolded = !view.reservedRegions(kind: .division, options: .includeInactive).isEmpty
+        let isUnfolded = isDeviceUnfolded
         let isPortrait: Bool
         if let orientation = view.window?.windowScene?.effectiveGeometry.interfaceOrientation,
            orientation != .unknown {

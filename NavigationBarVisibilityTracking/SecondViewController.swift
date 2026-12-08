@@ -30,10 +30,14 @@ class SecondViewController: UIViewController {
         configureTableView()
         // tableView より前面、NavigationBar より背面に配置する
         // iPhone Duo を開いて縦向きにした場合は予約領域があっても全幅のままにする
+        // 左側の予約領域へはタイトルフォント 0.75 文字分はみ出させ、タイトルと帯の左端の間に余裕を持たせる
         // 背景色は直後に scrollEdgeAppearance から引き継ぐため、ここでは仮の色を指定する
         installNavigationBarBackgroundView(
             backgroundColor: .clear,
-            reservedRegionOptions: .init(disabledConditions: [.unfoldedPortrait], allowedOverhang: 0)
+            reservedRegionOptions: .init(
+                disabledConditions: [.unfoldedPortrait],
+                allowedLeftOverhang: .titleCharacters(0.75)
+            )
         )
         // navigationBar.scrollEdgeAppearance の背景色を背面ビューにのみ適用し、NavigationBar の背景は透明にする
         applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode: .backgroundViewOnly)

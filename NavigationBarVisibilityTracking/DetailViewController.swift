@@ -13,7 +13,13 @@ class DetailViewController: UIViewController {
         super.viewDidLoad()
 
         // Storyboard 上のサブビューより前面、NavigationBar より背面に配置する
-        installNavigationBarBackgroundView(backgroundColor: .systemTeal)
+        installNavigationBarBackgroundView(
+            backgroundColor: .systemTeal,
+            reservedRegionOptions: .init(
+                disabledConditions: [.unfoldedPortrait],
+                allowedLeftOverhang: .titleCharacters(0.75)
+            )
+        )
     }
 
     // MARK: - Navigation Bar Tracking
@@ -39,15 +45,5 @@ class DetailViewController: UIViewController {
         // push で背面に回る場合は予約領域のために除外した部分を復元する
         restoreNavigationBarBackgroundViewForPush()
     }
-
-    /*
-    // MARK: - Navigation
-
-    // In a storyboard-based application, you will often want to do a little preparation before navigation
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        // Get the new view controller using segue.destination.
-        // Pass the selected object to the new view controller.
-    }
-    */
 
 }

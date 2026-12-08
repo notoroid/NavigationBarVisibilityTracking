@@ -14,7 +14,13 @@ class SecondDetailViewController: UIViewController {
 
         // Storyboard 上のサブビューより前面、NavigationBar より背面に配置する
         // 背景色は直後に scrollEdgeAppearance から引き継ぐため、ここでは仮の色を指定する
-        installNavigationBarBackgroundView(backgroundColor: .clear)
+        installNavigationBarBackgroundView(
+            backgroundColor: .clear,
+            reservedRegionOptions: .init(
+                disabledConditions: [.unfoldedPortrait],
+                allowedLeftOverhang: .titleCharacters(0.75)
+            )
+        )
         // 外観は自身では設定せず、SecondViewController が navigationBar.scrollEdgeAppearance に
         // 設定した背景色を引き継いで背面ビューにのみ適用し、NavigationBar の背景は透明にする
         applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode: .backgroundViewOnly)

@@ -31,8 +31,11 @@ class ViewController: UIViewController {
         // tableView より前面、NavigationBar より背面に配置する
         // iPhone Duo を開いて縦向きにした場合は予約領域があっても全幅のままにする
         installNavigationBarBackgroundView(
-            backgroundColor: .systemBlue, //.systemTeal
-            reservedRegionOptions: .init(disabledConditions: [.unfoldedPortrait], allowedOverhang: 0)
+            backgroundColor: .systemBlue,
+            reservedRegionOptions: .init(
+                disabledConditions: [.unfoldedPortrait],
+                allowedLeftOverhang: .titleCharacters(0.75)
+            )
         )
     }
 
