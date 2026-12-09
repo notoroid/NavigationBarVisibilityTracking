@@ -24,7 +24,7 @@ class SecondViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "Appearance Demo"
+        title = "UseAppearance"
         configureNavigationBarAppearance()
         configureNavigationBarMinimization()
         configureTableView()

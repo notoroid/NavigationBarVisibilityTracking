@@ -2,7 +2,7 @@
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Tgi-tB-Ad6">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25406"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
@@ -26,11 +26,11 @@
             </objects>
             <point key="canvasLocation" x="-2740" y="-585"/>
         </scene>
-        <!--Navigation Controller-->
+        <!--UseAppearance-->
         <scene sceneID="2rM-RE-AWf">
             <objects>
                 <navigationController id="zBi-Ob-zqd" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" systemItem="recents" id="dWb-et-FBa"/>
+                    <tabBarItem key="tabBarItem" title="UseAppearance" image="Pentagon" id="dWb-et-FBa"/>
                     <navigationItem key="navigationItem" id="v8Z-QQ-7wy"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="WGB-xD-KPR">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
@@ -54,7 +54,9 @@
                         <viewLayoutGuide key="safeArea" id="qWo-z7-sNl"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     </view>
-                    <navigationItem key="navigationItem" title="Sample" id="ab0-MA-3Zl"/>
+                    <navigationItem key="navigationItem" title="Sample" id="ab0-MA-3Zl">
+                        <barButtonItem key="rightBarButtonItem" systemItem="search" id="gch-6U-xRz"/>
+                    </navigationItem>
                     <connections>
                         <segue destination="CGY-on-hRY" kind="show" identifier="secondDetailSegue" id="xrU-r0-18V"/>
                     </connections>
@@ -73,17 +75,19 @@
                         <viewLayoutGuide key="safeArea" id="Bhx-oe-gCs"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     </view>
-                    <navigationItem key="navigationItem" title="SecondDetail" id="Pr6-mK-5zH"/>
+                    <navigationItem key="navigationItem" title="SecondDetail" id="Pr6-mK-5zH">
+                        <barButtonItem key="rightBarButtonItem" systemItem="organize" id="W00-cE-FpH"/>
+                    </navigationItem>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="FMk-Ep-9Xm" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="1190" y="156"/>
         </scene>
-        <!--Navigation Controller-->
+        <!--BGColor-->
         <scene sceneID="ryg-Ml-ePu">
             <objects>
                 <navigationController id="vEB-I8-wrS" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" systemItem="favorites" id="8IM-BT-RsT"/>
+                    <tabBarItem key="tabBarItem" title="BGColor" image="Triangle" id="8IM-BT-RsT"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="zYe-Ey-NWw">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -149,6 +153,8 @@
         </scene>
     </scenes>
     <resources>
+        <image name="Pentagon" width="25" height="25"/>
+        <image name="Triangle" width="25" height="25"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>

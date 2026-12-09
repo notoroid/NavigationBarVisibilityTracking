@@ -24,7 +24,7 @@ class ViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "Appearance Demo"
+        title = "BGColor"
         configureNavigationBarAppearance()
         configureNavigationBarMinimization()
         configureTableView()
