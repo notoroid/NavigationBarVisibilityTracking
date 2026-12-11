@@ -1,5 +1,5 @@
 //
-//  SecondViewController.swift
+//  InheritedAppearanceListViewController.swift
 //  NavigationBarVisibilityTracking
 //
 //  Created by 能登 要 on 2026/12/08.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-class SecondViewController: UIViewController {
+class InheritedAppearanceListViewController: UIViewController {
 
     // MARK: - Properties
 
@@ -24,7 +24,7 @@ class SecondViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "UseAppearance"
+        title = "Appearance"
         configureNavigationBarAppearance()
         configureNavigationBarMinimization()
         configureTableView()
@@ -49,7 +49,7 @@ class SecondViewController: UIViewController {
     /// NavigationBar の scrollEdgeAppearance に背景色を設定する。
     ///
     /// navigationItem ではなく navigationController の navigationBar に設定することで、
-    /// 同じナビゲーションスタックに push される画面（SecondDetailViewController）にも外観が引き継がれる。
+    /// 同じナビゲーションスタックに push される画面（InheritedAppearanceDetailViewController）にも外観が引き継がれる。
     /// 本タブ専用の UINavigationController のため、他のタブの NavigationBar には影響しない。
     private func configureNavigationBarAppearance() {
         let appearance = UINavigationBarAppearance()
@@ -123,7 +123,7 @@ class SecondViewController: UIViewController {
 
 // MARK: - UITableViewDataSource
 
-extension SecondViewController: UITableViewDataSource {
+extension InheritedAppearanceListViewController: UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         items.count
@@ -140,10 +140,10 @@ extension SecondViewController: UITableViewDataSource {
 
 // MARK: - UITableViewDelegate
 
-extension SecondViewController: UITableViewDelegate {
+extension InheritedAppearanceListViewController: UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        performSegue(withIdentifier: "secondDetailSegue", sender:nil)
+        performSegue(withIdentifier: "showInheritedAppearanceDetail", sender:nil)
         
         tableView.deselectRow(at: indexPath, animated: true)
     }

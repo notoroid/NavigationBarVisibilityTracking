@@ -1,5 +1,5 @@
 //
-//  UIViewController+NavigationBarBackground.swift
+//  NavigationBarBackgroundView.swift
 //  NavigationBarVisibilityTracking
 //
 //  Created by 能登 要 on 2026/12/07.

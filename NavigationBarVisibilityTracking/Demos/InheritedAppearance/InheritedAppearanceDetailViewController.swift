@@ -1,5 +1,5 @@
 //
-//  SecondDetailViewController.swift
+//  InheritedAppearanceDetailViewController.swift
 //  NavigationBarVisibilityTracking
 //
 //  Created by 能登 要 on 2026/12/08.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-class SecondDetailViewController: UIViewController {
+class InheritedAppearanceDetailViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -21,7 +21,7 @@ class SecondDetailViewController: UIViewController {
                 allowedLeftOverhang: .titleCharacters(0.75)
             )
         )
-        // 外観は自身では設定せず、SecondViewController が navigationBar.scrollEdgeAppearance に
+        // 外観は自身では設定せず、InheritedAppearanceListViewController が navigationBar.scrollEdgeAppearance に
         // 設定した背景色を引き継いで背面ビューにのみ適用し、NavigationBar の背景は透明にする
         applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode: .backgroundViewOnly)
         // 背面ビューの帯の下端にだけグラデーションの影を付ける（左右には広がらない）

@@ -1,5 +1,5 @@
 //
-//  DetailViewController.swift
+//  CustomColorDetailViewController.swift
 //  NavigationBarVisibilityTracking
 //
 //  Created by 能登 要 on 2026/12/07.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-class DetailViewController: UIViewController {
+class CustomColorDetailViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()

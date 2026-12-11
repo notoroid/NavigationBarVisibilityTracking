@@ -27,7 +27,7 @@ This sample provides the following features as an extension of `UIViewController
 |  <img width="2034" height="1398" alt="iPhoneDuo-Folded" src="https://github.com/user-attachments/assets/2abc3c5d-ea17-486f-bd51-3e4e627d2fd7" />  | <img width="2007" height="2853" alt="iPhoneDuo-Unfolded-Portrait" src="https://github.com/user-attachments/assets/4e3cf0fb-9595-4812-b3df-de90f965f1bf" /> | <img width="2853" height="2007" alt="iPhoneDuo-Unfolded-Landscape" src="https://github.com/user-attachments/assets/9c64df89-af54-49e6-b07b-91648dcaeb88" /> |
 
 - **Folded**: The background view is trimmed on the left where it overlaps a reserved region.
-- **Unfolded, portrait**: `ViewController` specifies `disabledConditions: [.unfoldedPortrait]`, so the background view keeps the full width under the side status area.
+- **Unfolded, portrait**: `CustomColorListViewController` specifies `disabledConditions: [.unfoldedPortrait]`, so the background view keeps the full width under the side status area.
 - **Unfolded, landscape**: The background view is trimmed on the right so it doesn't overlap the side status area.
 
 ## Requirements
@@ -41,13 +41,21 @@ This sample provides the following features as an extension of `UIViewController
 
 ## Project Structure
 
-| File | Description |
+The library code and the demo code are kept in separate folders under `NavigationBarVisibilityTracking/`.
+The `NavigationBarBackground/` folder is intended to become a Swift package later.
+
+| Path | Description |
 | --- | --- |
-| `UIViewController+NavigationBarBackground.swift` | The core of this sample. An extension that installs the background view and updates its alpha |
-| `ViewController.swift` | A list screen using `UITableView`. Shows how to configure minimization, reserved region options, and use the background view |
-| `DetailViewController.swift` | The destination screen. Shows how to use the background view on a storyboard-based screen |
-| `Main.storyboard` | Screen layout and the `detailSegue` definition |
-| `Screenshots/` | Screenshots on iPhone Duo (folded, unfolded portrait, unfolded landscape) |
+| `NavigationBarBackground/NavigationBarBackgroundView.swift` | The core of this sample. The background view, its options, and the `UIViewController` extension that installs the view and updates its alpha |
+| `NavigationBarBackground/UIView+BottomGradientShadow.swift` | A gradient shadow along the bottom edge of the background view that follows its width and alpha |
+| `Demos/CustomColor/CustomColorListViewController.swift` | **Custom Color** tab. A list screen using `UITableView`. Shows how to configure minimization, reserved region options, and use the background view with a color specified in code |
+| `Demos/CustomColor/CustomColorDetailViewController.swift` | The destination screen of the Custom Color tab. Shows how to use the background view on a storyboard-based screen |
+| `Demos/InheritedAppearance/InheritedAppearanceListViewController.swift` | **Appearance** tab. Applies the `backgroundColor` of `navigationBar.scrollEdgeAppearance` to the background view only and adds a bottom shadow |
+| `Demos/InheritedAppearance/InheritedAppearanceDetailViewController.swift` | The destination screen of the Appearance tab. Inherits the color set by the list screen |
+| `Demos/Shared/UIView+LayerShadow.swift` | A helper that sets a layer shadow (not used by the demos) |
+| `App/` | `AppDelegate` and `SceneDelegate` |
+| `Resources/Base.lproj/Main.storyboard` | Tab bar layout and the `showCustomColorDetail` / `showInheritedAppearanceDetail` segue definitions |
+| `Resources/Assets.xcassets` | App icon, accent color, and tab bar item images |
 
 ## Usage
 
@@ -124,11 +132,31 @@ It does nothing when the screen is popped.
 Pass `NavigationBarBackgroundReservedRegionOptions` when installing the background view:
 
 ```swift
-// Keep the full width when iPhone Duo is unfolded and held in portrait
+// Keep the full width when iPhone Duo is unfolded and held in portrait.
+// On the left side, let the view extend 0.75 title characters into the reserved region.
 installNavigationBarBackgroundView(
     backgroundColor: .systemBlue,
-    reservedRegionOptions: .init(disabledConditions: [.unfoldedPortrait], allowedOverhang: 0)
+    reservedRegionOptions: .init(
+        disabledConditions: [.unfoldedPortrait],
+        allowedLeftOverhang: .titleCharacters(0.75)
+    )
 )
+```
+
+The allowed overhang is set separately for each side with `NavigationBarBackgroundReservedRegionOptions.Overhang`:
+`.points(_)` specifies a width in points, and `.titleCharacters(_)` specifies a number of characters,
+using the `pointSize` of the NavigationBar title font as the width of one character.
+The width is recalculated from the font at every layout pass, so it follows Dynamic Type changes.
+
+To adjust the title when it gets too close to a reserved region on the left, set `titleAdjustmentHandler`:
+
+```swift
+var options = NavigationBarBackgroundReservedRegionOptions()
+options.titleAdjustmentHandler = { [weak self] isAdjustmentNeeded in
+    // For example, switch the title alignment or add leading space
+    self?.navigationItem.largeTitleDisplayMode = isAdjustmentNeeded ? .never : .automatic
+}
+installNavigationBarBackgroundView(backgroundColor: .systemBlue, reservedRegionOptions: options)
 ```
 
 You can also change `navigationBarBackgroundView?.reservedRegionOptions` at runtime.
@@ -181,6 +209,7 @@ You can call it again (for example, to switch modes); the originally inherited c
 | `applyNavigationBarBackgroundColorFromScrollEdgeAppearance(mode:)` | Applies the `backgroundColor` of `scrollEdgeAppearance` to the background view (and the NavigationBar, depending on the mode). Returns the applied color, or `nil` if the background view isn't installed or no color is found |
 | `navigationBarBackgroundView` | The installed background view, or `nil` if it has not been installed |
 | `NavigationBarBackgroundView.reservedRegionOptions` | The options for the reserved region adjustment. Changing it triggers a new layout pass |
+| `UIView.applyBottomGradientShadow(color:height:opacity:)` | Adds a gradient shadow below the bottom edge of the view. Unlike a layer shadow, it doesn't spread to the left, right, or top, so it follows the trimmed width of the background view and fades with its alpha. If already added, updates it with the new settings |
 
 ### `NavigationBarBackgroundReservedRegionOptions`
 
@@ -188,7 +217,15 @@ You can call it again (for example, to switch modes); the originally inherited c
 | --- | --- | --- |
 | `isEnabled` | `true` | When `false`, the background view always uses the full width |
 | `disabledConditions` | `[]` | Situations in which the adjustment is skipped and the full width is used |
-| `allowedOverhang` | `0` | How far (in points) the view may extend into a reserved region. Only the overlap beyond this value is trimmed |
+| `allowedLeftOverhang` | `.zero` | How far the view may extend into a reserved region on the left edge. Only the overlap beyond this value is trimmed |
+| `allowedRightOverhang` | `.zero` | How far the view may extend into a reserved region on the right edge. Only the overlap beyond this value is trimmed |
+| `titleAdjustmentHandler` | `nil` | Called on the main actor when the need for a title adjustment changes. It becomes `true` while the device is folded and a reserved region touches the left edge of the background view's band, and `false` when that is no longer the case. Evaluated only while the screen is the top view controller, independently of `isEnabled` and `disabledConditions` |
+
+| `Overhang` | Description |
+| --- | --- |
+| `.points(_)` | A width in points |
+| `.titleCharacters(_)` | A number of characters, using the `pointSize` of the NavigationBar title font as one character. The font is looked up from the `standardAppearance` of `navigationItem`, then of `navigationBar`; if neither specifies one, the `.headline` text style is used |
+| `.zero` | No overhang (same as `.points(0)`). Negative values are treated as 0 |
 
 | Condition | Description |
 | --- | --- |
@@ -262,8 +299,9 @@ such as the status area on the side of iPhone Duo, the Dynamic Island, or window
 - There is no API that reports changes to reserved regions. Each time `updateNavigationBarBackgroundView()` runs,
   the sample queries the active `.occlusion` regions and compares the result with the last applied value to detect changes.
 - Only regions that overlap the background view's band (from the top of the screen to the bottom of the NavigationBar) are considered.
-  A region in the left half trims the view from the left edge to the region's right edge. A region in the right half trims it from the region's left edge to the right edge.
-- `allowedOverhang` is subtracted from each trimmed width.
+  A region that touches the left edge trims the view from the left edge to the region's right edge. A region that touches the right edge trims it from the region's left edge to the right edge.
+  Regions that span the full width (such as the status bar region reported on some iPhone models) or touch neither edge are ignored, because trimming one side cannot avoid them.
+- `allowedLeftOverhang` and `allowedRightOverhang` are subtracted from the trimmed width on each side.
 - The left and right constraints use `leftAnchor` / `rightAnchor` (not leading/trailing), so they refer to the physical edges and don't flip in right-to-left layouts.
 - Changes are animated over 0.25 seconds. During a screen transition, they are animated alongside the transition. The first value is applied without animation.
 - The adjustment is applied only while the screen is the top view controller. After `restoreNavigationBarBackgroundViewForPush()` restores the full width, it stays that way until the screen becomes the top again (for example, after a pop).
