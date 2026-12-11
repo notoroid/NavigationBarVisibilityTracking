@@ -20,6 +20,7 @@
                     <connections>
                         <segue destination="vEB-I8-wrS" kind="relationship" relationship="viewControllers" id="XWz-aB-w0H"/>
                         <segue destination="zBi-Ob-zqd" kind="relationship" relationship="viewControllers" id="DJY-92-YfO"/>
+                        <segue destination="Aq1-Nv-C01" kind="relationship" relationship="viewControllers" id="Aq1-Sg-T01"/>
                     </connections>
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Naf-tl-bPe" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
@@ -151,10 +152,79 @@
             </objects>
             <point key="canvasLocation" x="976" y="-606"/>
         </scene>
+        <!--Aqua-->
+        <scene sceneID="Aq1-Sc-N01">
+            <objects>
+                <navigationController id="Aq1-Nv-C01" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="Aqua" image="line.3.horizontal" catalog="system" id="Aq1-Tb-I01"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="Aq1-Nb-B01">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="Aq1-Ls-V01" kind="relationship" relationship="rootViewController" id="Aq1-Sg-R01"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Aq1-Fr-N01" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-923" y="918"/>
+        </scene>
+        <!--Aqua List-->
+        <scene sceneID="Aq1-Sc-L01">
+            <objects>
+                <viewController id="Aq1-Ls-V01" customClass="AquaStripeListViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Aq1-Ls-W01">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="Aq1-Ls-G01"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="Aq1-Ls-I01">
+                        <barButtonItem key="rightBarButtonItem" systemItem="action" id="Aq1-Ls-B01"/>
+                    </navigationItem>
+                    <connections>
+                        <segue destination="Aq1-Dt-V01" kind="show" identifier="showAquaStripeDetail" id="Aq1-Sg-D01"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Aq1-Fr-L01" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="178" y="918"/>
+        </scene>
+        <!--Detail-->
+        <scene sceneID="Aq1-Sc-D01">
+            <objects>
+                <viewController id="Aq1-Dt-V01" customClass="AquaStripeDetailViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Aq1-Dt-W01">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="DetailView" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Aq1-Dt-L01">
+                                <rect key="frame" x="156" y="415.66666666666669" width="81" height="21"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Aq1-Dt-G01"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="Aq1-Dt-L01" firstAttribute="centerY" secondItem="Aq1-Dt-W01" secondAttribute="centerY" id="Aq1-Dt-C01"/>
+                            <constraint firstItem="Aq1-Dt-L01" firstAttribute="centerX" secondItem="Aq1-Dt-W01" secondAttribute="centerX" id="Aq1-Dt-C02"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Detail" id="Aq1-Dt-I01">
+                        <barButtonItem key="rightBarButtonItem" systemItem="organize" id="Aq1-Dt-B01"/>
+                    </navigationItem>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Aq1-Fr-D01" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1190" y="918"/>
+        </scene>
     </scenes>
     <resources>
         <image name="Pentagon" width="25" height="25"/>
         <image name="Triangle" width="25" height="25"/>
+        <image name="line.3.horizontal" catalog="system" width="128" height="64"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
