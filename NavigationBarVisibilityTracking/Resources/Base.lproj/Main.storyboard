@@ -101,7 +101,7 @@
             </objects>
             <point key="canvasLocation" x="-866" y="-714"/>
         </scene>
-        <!--View Controller-->
+        <!--Custom Color List View Controller-->
         <scene sceneID="tne-QT-ifu">
             <objects>
                 <viewController id="BYZ-38-t0r" customClass="CustomColorListViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
@@ -156,7 +156,7 @@
         <scene sceneID="Aq1-Sc-N01">
             <objects>
                 <navigationController id="Aq1-Nv-C01" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="Aqua" image="line.3.horizontal" catalog="system" id="Aq1-Tb-I01"/>
+                    <tabBarItem key="tabBarItem" title="Aqua" image="OSX10_1" id="Aq1-Tb-I01"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="Aq1-Nb-B01">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -169,7 +169,7 @@
             </objects>
             <point key="canvasLocation" x="-923" y="918"/>
         </scene>
-        <!--Aqua List-->
+        <!--Aqua Stripe List View Controller-->
         <scene sceneID="Aq1-Sc-L01">
             <objects>
                 <viewController id="Aq1-Ls-V01" customClass="AquaStripeListViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
@@ -222,9 +222,9 @@
         </scene>
     </scenes>
     <resources>
+        <image name="OSX10_1" width="25" height="25"/>
         <image name="Pentagon" width="25" height="25"/>
         <image name="Triangle" width="25" height="25"/>
-        <image name="line.3.horizontal" catalog="system" width="128" height="64"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
