@@ -1,5 +1,5 @@
 //
-//  ViewController.swift
+//  CustomColorListViewController.swift
 //  NavigationBarVisibilityTracking
 //
 //  Created by 能登 要 on 2026/12/07.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-class ViewController: UIViewController {
+class CustomColorListViewController: UIViewController {
 
     // MARK: - Properties
 
@@ -24,7 +24,7 @@ class ViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "BGColor"
+        title = "Custom Color"
         configureNavigationBarAppearance()
         configureNavigationBarMinimization()
         configureTableView()
@@ -106,7 +106,7 @@ class ViewController: UIViewController {
 
 // MARK: - UITableViewDataSource
 
-extension ViewController: UITableViewDataSource {
+extension CustomColorListViewController: UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         items.count
@@ -123,10 +123,10 @@ extension ViewController: UITableViewDataSource {
 
 // MARK: - UITableViewDelegate
 
-extension ViewController: UITableViewDelegate {
+extension CustomColorListViewController: UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        performSegue(withIdentifier: "detailSegue", sender:nil)
+        performSegue(withIdentifier: "showCustomColorDetail", sender:nil)
         
         tableView.deselectRow(at: indexPath, animated: true)
     }

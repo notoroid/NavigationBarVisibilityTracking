@@ -26,11 +26,11 @@
             </objects>
             <point key="canvasLocation" x="-2740" y="-585"/>
         </scene>
-        <!--UseAppearance-->
+        <!--Appearance-->
         <scene sceneID="2rM-RE-AWf">
             <objects>
                 <navigationController id="zBi-Ob-zqd" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="UseAppearance" image="Pentagon" id="dWb-et-FBa"/>
+                    <tabBarItem key="tabBarItem" title="Appearance" image="Pentagon" id="dWb-et-FBa"/>
                     <navigationItem key="navigationItem" id="v8Z-QQ-7wy"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="WGB-xD-KPR">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
@@ -47,7 +47,7 @@
         <!--Sample-->
         <scene sceneID="9Lt-bZ-o15">
             <objects>
-                <viewController id="d45-qu-bIU" customClass="SecondViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController id="d45-qu-bIU" customClass="InheritedAppearanceListViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="n8v-6K-hJZ">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -58,24 +58,24 @@
                         <barButtonItem key="rightBarButtonItem" systemItem="search" id="gch-6U-xRz"/>
                     </navigationItem>
                     <connections>
-                        <segue destination="CGY-on-hRY" kind="show" identifier="secondDetailSegue" id="xrU-r0-18V"/>
+                        <segue destination="CGY-on-hRY" kind="show" identifier="showInheritedAppearanceDetail" id="xrU-r0-18V"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="TUI-cz-rZk" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="178" y="156"/>
         </scene>
-        <!--SecondDetail-->
+        <!--Detail-->
         <scene sceneID="raj-fD-6Q6">
             <objects>
-                <viewController id="CGY-on-hRY" customClass="SecondDetailViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController id="CGY-on-hRY" customClass="InheritedAppearanceDetailViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="Gv3-BV-5ms">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <viewLayoutGuide key="safeArea" id="Bhx-oe-gCs"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     </view>
-                    <navigationItem key="navigationItem" title="SecondDetail" id="Pr6-mK-5zH">
+                    <navigationItem key="navigationItem" title="Detail" id="Pr6-mK-5zH">
                         <barButtonItem key="rightBarButtonItem" systemItem="organize" id="W00-cE-FpH"/>
                     </navigationItem>
                 </viewController>
@@ -83,11 +83,11 @@
             </objects>
             <point key="canvasLocation" x="1190" y="156"/>
         </scene>
-        <!--BGColor-->
+        <!--Custom Color-->
         <scene sceneID="ryg-Ml-ePu">
             <objects>
                 <navigationController id="vEB-I8-wrS" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="BGColor" image="Triangle" id="8IM-BT-RsT"/>
+                    <tabBarItem key="tabBarItem" title="Custom Color" image="Triangle" id="8IM-BT-RsT"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="zYe-Ey-NWw">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -103,7 +103,7 @@
         <!--View Controller-->
         <scene sceneID="tne-QT-ifu">
             <objects>
-                <viewController id="BYZ-38-t0r" customClass="ViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController id="BYZ-38-t0r" customClass="CustomColorListViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="8bC-Xf-vdC">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -114,7 +114,7 @@
                         <barButtonItem key="rightBarButtonItem" systemItem="compose" id="uaH-Lm-0Ds"/>
                     </navigationItem>
                     <connections>
-                        <segue destination="ejL-Hv-XTE" kind="show" identifier="detailSegue" id="9DE-u9-DrI"/>
+                        <segue destination="ejL-Hv-XTE" kind="show" identifier="showCustomColorDetail" id="9DE-u9-DrI"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
@@ -124,7 +124,7 @@
         <!--Detail-->
         <scene sceneID="0ra-fe-d7F">
             <objects>
-                <viewController id="ejL-Hv-XTE" customClass="DetailViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController id="ejL-Hv-XTE" customClass="CustomColorDetailViewController" customModule="NavigationBarVisibilityTracking" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="wC1-yA-o9f">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
