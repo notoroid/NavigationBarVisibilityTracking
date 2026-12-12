@@ -19,7 +19,7 @@ extension UIColor {
     ///
     /// 画面のスケールで描画するため、Retina ディスプレイでもストライプがぼやけない。
     private static func makeAquaStripeImage() -> UIImage {
-        let lineHeight: CGFloat = 3
+        let lineHeight: CGFloat = 3.5
         let colors: [UIColor] = [
             UIColor(white: 1.0, alpha: 1),
             UIColor(white: 0.925, alpha: 1)
